@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { AiLevel, PenModelOption } from '../types/game';
 
-export const TABLE_URL = '/assets/table/models/gallinera_table_4k.glb';
-export const PEN_URL = '/assets/pens/models/faber-castell_pen.glb';
-export const WOOD_URL = '/assets/table/textures/gallinera_table_diff_4k.jpg';
+// Resolve asset URLs against Vite's base so they work under any deploy sub-path.
+const asset = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
+
+export const TABLE_URL = asset('table/models/gallinera_table_4k.glb');
+export const PEN_URL = asset('pens/models/faber-castell_pen.glb');
+export const WOOD_URL = asset('table/textures/gallinera_table_diff_4k.jpg');
 
 export const PLAYER_COLORS = [0xff4d5e, 0x4cc9f0];
 export const PLAYER_HEX = ['#ff4d5e', '#4cc9f0'];
@@ -14,7 +17,7 @@ export const PEN_MODELS: PenModelOption[] = [
     name: 'Faber-Castell Grip 2011',
     subtitle: 'Classic GLB Asset',
     description: 'Authentic 3D model with signature grip dots and spring-loaded metal clip. Superbly balanced.',
-    previewImage: '/assets/pens/previews/faber_castell.svg',
+    previewImage: asset('pens/previews/faber_castell.svg'),
     weight: 0.042,
     speedFactor: 1.0,
     spinFactor: 1.0,
@@ -25,7 +28,7 @@ export const PEN_MODELS: PenModelOption[] = [
     name: 'Precision Fineliner',
     subtitle: 'High Stability',
     description: 'Slender matte drafting casing with knurled grip ring. Low aerodynamic drag and straight slide.',
-    previewImage: '/assets/pens/previews/fineliner.svg',
+    previewImage: asset('pens/previews/fineliner.svg'),
     weight: 0.038,
     speedFactor: 1.08,
     spinFactor: 0.88,
@@ -36,7 +39,7 @@ export const PEN_MODELS: PenModelOption[] = [
     name: 'Heavy Tactical Pen',
     subtitle: 'High Momentum',
     description: 'Solid machined metal with ribbed facets and weighted tungsten glass-breaker cap. Hits opponents hard.',
-    previewImage: '/assets/pens/previews/tactical.svg',
+    previewImage: asset('pens/previews/tactical.svg'),
     weight: 0.052,
     speedFactor: 0.92,
     spinFactor: 1.15,
@@ -47,7 +50,7 @@ export const PEN_MODELS: PenModelOption[] = [
     name: 'Gel Rollerball',
     subtitle: 'High Spin',
     description: 'Comfort rubber grip with ergonomic taper. Sensitive off-centre strikes produce dramatic curl.',
-    previewImage: '/assets/pens/previews/rollerball.svg',
+    previewImage: asset('pens/previews/rollerball.svg'),
     weight: 0.040,
     speedFactor: 1.04,
     spinFactor: 1.25,
