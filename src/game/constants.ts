@@ -1,23 +1,27 @@
 import * as THREE from 'three';
-import { AiLevel, PenModelOption } from '../types/game';
+import { AiLevel, PenModelOption, PenModelType } from '../types/game';
 
 // Resolve asset URLs against Vite's base so they work under any deploy sub-path.
 const asset = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
 
-export const TABLE_URL = asset('table/models/gallinera_table_4k.glb');
-export const PEN_URL = asset('pens/models/faber-castell_pen.glb');
-export const WOOD_URL = asset('table/textures/gallinera_table_diff_4k.jpg');
+export const TABLE_URL = asset('table/models/arena_table.glb');
+export const PEN_ASSET_URLS: Record<PenModelType, string> = {
+  grip_classic: asset('pens/models/grip_classic.glb'),
+  fineliner: asset('pens/models/precision_fineliner.glb'),
+  tactical: asset('pens/models/heavy_tactical.glb'),
+  rollerball: asset('pens/models/gel_rollerball.glb'),
+};
 
 export const PLAYER_COLORS = [0xff4d5e, 0x4cc9f0];
 export const PLAYER_HEX = ['#ff4d5e', '#4cc9f0'];
 
 export const PEN_MODELS: PenModelOption[] = [
   {
-    id: 'faber_castell',
-    name: 'Faber-Castell Grip 2011',
-    subtitle: 'Classic GLB Asset',
-    description: 'Authentic 3D model with signature grip dots and spring-loaded metal clip. Superbly balanced.',
-    previewImage: asset('pens/previews/faber_castell.svg'),
+    id: 'grip_classic',
+    name: 'Grip Classic',
+    subtitle: 'Balanced GLB',
+    description: 'Ergonomic triangular barrel with raised grip dots and spring pocket clip. Superbly balanced.',
+    previewImage: asset('pens/previews/grip_classic.png'),
     weight: 0.042,
     speedFactor: 1.0,
     spinFactor: 1.0,
@@ -27,34 +31,34 @@ export const PEN_MODELS: PenModelOption[] = [
     id: 'fineliner',
     name: 'Precision Fineliner',
     subtitle: 'High Stability',
-    description: 'Slender matte drafting casing with knurled grip ring. Low aerodynamic drag and straight slide.',
-    previewImage: asset('pens/previews/fineliner.svg'),
+    description: 'Slender matte drafting casing with knurled metal grip sleeve. Low drag and straight slide.',
+    previewImage: asset('pens/previews/precision_fineliner.png'),
     weight: 0.038,
     speedFactor: 1.08,
     spinFactor: 0.88,
-    source: 'procedural',
+    source: 'asset',
   },
   {
     id: 'tactical',
     name: 'Heavy Tactical Pen',
     subtitle: 'High Momentum',
-    description: 'Solid machined metal with ribbed facets and weighted tungsten glass-breaker cap. Hits opponents hard.',
-    previewImage: asset('pens/previews/tactical.svg'),
+    description: 'Machined octagonal barrel with brass rings and weighted pommel crown. Hits opponents hard.',
+    previewImage: asset('pens/previews/heavy_tactical.png'),
     weight: 0.052,
     speedFactor: 0.92,
     spinFactor: 1.15,
-    source: 'procedural',
+    source: 'asset',
   },
   {
     id: 'rollerball',
     name: 'Gel Rollerball',
     subtitle: 'High Spin',
-    description: 'Comfort rubber grip with ergonomic taper. Sensitive off-centre strikes produce dramatic curl.',
-    previewImage: asset('pens/previews/rollerball.svg'),
+    description: 'Contoured rubber grip with ergonomic taper. Sensitive off-centre strikes produce dramatic curl.',
+    previewImage: asset('pens/previews/gel_rollerball.png'),
     weight: 0.040,
     speedFactor: 1.04,
     spinFactor: 1.25,
-    source: 'procedural',
+    source: 'asset',
   },
 ];
 
@@ -84,24 +88,24 @@ export const ALL_PLAYER_COLORS = [
 ];
 
 export const DEFAULT_PLAYERS = [
-  { id: 0, name: 'Player 1', model: 'faber_castell' as const, color: '#ff4d5e', accentColor: '#ffffff', isAi: false, aiLevel: 'medium' as const },
+  { id: 0, name: 'Player 1', model: 'grip_classic' as const, color: '#ff4d5e', accentColor: '#ffffff', isAi: false, aiLevel: 'medium' as const },
   { id: 1, name: 'Player 2', model: 'fineliner' as const, color: '#4cc9f0', accentColor: '#ffffff', isAi: false, aiLevel: 'medium' as const },
   { id: 2, name: 'Player 3', model: 'tactical' as const, color: '#10b981', accentColor: '#ffffff', isAi: true, aiLevel: 'medium' as const },
   { id: 3, name: 'Player 4', model: 'rollerball' as const, color: '#f59e0b', accentColor: '#ffffff', isAi: true, aiLevel: 'medium' as const },
-  { id: 4, name: 'Player 5', model: 'faber_castell' as const, color: '#a855f7', accentColor: '#ffffff', isAi: true, aiLevel: 'medium' as const },
+  { id: 4, name: 'Player 5', model: 'grip_classic' as const, color: '#a855f7', accentColor: '#ffffff', isAi: true, aiLevel: 'medium' as const },
   { id: 5, name: 'Player 6', model: 'tactical' as const, color: '#ec4899', accentColor: '#ffffff', isAi: true, aiLevel: 'medium' as const },
 ];
 
 export const DEFAULT_PLAYER_1 = {
   name: 'Player 1',
-  model: 'faber_castell' as const,
+  model: 'grip_classic' as const,
   color: '#ff4d5e',
   accentColor: '#ffffff',
 };
 
 export const DEFAULT_PLAYER_2 = {
   name: 'Player 2',
-  model: 'faber_castell' as const,
+  model: 'grip_classic' as const,
   color: '#4cc9f0',
   accentColor: '#ffffff',
 };

@@ -26,9 +26,9 @@ import {
   lerp,
   MAX_PULL,
   MIN_PULL,
+  PEN_ASSET_URLS,
   PEN_MASS,
   PEN_MODELS,
-  PEN_URL,
   pullToPower,
   ROLL_DAMP,
   speedOf,
@@ -38,7 +38,6 @@ import {
   UP,
   V_MAX,
   V_MIN,
-  WOOD_URL,
   YAWS,
 } from './constants';
 import { sound } from '../audio/sound';
@@ -82,7 +81,7 @@ export class PenGameEngine {
 
   // Assets
   private table: THREE.Object3D | null = null;
-  private assetPenTemplate: { template: THREE.Group; length: number; radius: number } | null = null;
+  private assetPenTemplates = new Map<PenModelType, { template: THREE.Group; length: number; radius: number }>();
   public assetsReady = false;
 
   // Halo texture
@@ -627,9 +626,10 @@ export class PenGameEngine {
     const color = playerCustom.color;
     const modelMeta = PEN_MODELS.find((m) => m.id === type) || PEN_MODELS[0];
 
-    // 1. Official Faber-Castell Asset
-    if (type === 'faber_castell' && this.assetPenTemplate) {
-      const mesh = this.assetPenTemplate.template.clone(true);
+    // 1. Custom Blender GLB Asset (supports dynamic player tinting on Pen_Body_Primary)
+    const assetTemplate = this.assetPenTemplates.get(type);
+    if (assetTemplate) {
+      const mesh = assetTemplate.template.clone(true);
       mesh.traverse((o: THREE.Object3D) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
@@ -638,11 +638,14 @@ export class PenGameEngine {
         const cloneMat = (mat: THREE.Material): THREE.Material => {
           const c = mat.clone() as THREE.MeshStandardMaterial;
           mats.push(c);
+          if (c.name && c.name.includes('Pen_Body_Primary')) {
+            c.color.set(color);
+          }
           // Realistic PBR setup - NO PEN BODY GLOW
-          if ('roughness' in c) c.roughness = Math.max(0.32, c.roughness ?? 0.5);
-          if ('metalness' in c) c.metalness = Math.min(0.65, c.metalness ?? 0.1);
+          if ('roughness' in c) c.roughness = Math.max(0.18, c.roughness ?? 0.4);
+          if ('metalness' in c) c.metalness = Math.min(0.92, c.metalness ?? 0.15);
           if ('emissive' in c) {
-            c.emissive = new THREE.Color(0x000000); // Pen body glow OFF
+            c.emissive = new THREE.Color(0x000000);
             c.emissiveIntensity = 0;
           }
           return c;
@@ -652,8 +655,8 @@ export class PenGameEngine {
       return {
         mesh,
         mats,
-        length: this.assetPenTemplate.length,
-        radius: this.assetPenTemplate.radius,
+        length: assetTemplate.length,
+        radius: assetTemplate.radius,
         weight: modelMeta.weight,
       };
     }
@@ -1554,30 +1557,16 @@ export class PenGameEngine {
   public async initAssets() {
     this.callbacks.onStatusChange?.('Loading 3D assets…', false);
     try {
-      const [gltf, woodTexture] = await Promise.all([
-        this.loader.loadAsync(TABLE_URL),
-        new THREE.TextureLoader().loadAsync(WOOD_URL).catch((err) => {
-          console.warn('Table diffuse texture failed to load:', err);
-          return null;
-        }),
-      ]);
-
+      const gltf = await this.loader.loadAsync(TABLE_URL);
       this.table = gltf.scene;
-      if (woodTexture) {
-        woodTexture.colorSpace = THREE.SRGBColorSpace;
-        woodTexture.flipY = false;
-        woodTexture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
-        woodTexture.needsUpdate = true;
-      }
-      const applyTableMaterial = (material: THREE.Material) => {
+      const maxAniso = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+      const prepareTableMaterial = (material: THREE.Material) => {
         const m = material.clone() as THREE.MeshStandardMaterial;
-        if (woodTexture) {
-          m.map = woodTexture;
-          m.color.set(0xffffff);
-          m.roughness = 0.82;
-          m.needsUpdate = true;
+        if (m.map) {
+          m.map.colorSpace = THREE.SRGBColorSpace;
+          m.map.anisotropy = maxAniso;
+          m.map.needsUpdate = true;
         }
-        if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
         return m;
       };
       this.table.traverse((o: THREE.Object3D) => {
@@ -1587,8 +1576,8 @@ export class PenGameEngine {
           mesh.receiveShadow = true;
           if (mesh.material) {
             mesh.material = Array.isArray(mesh.material)
-              ? mesh.material.map(applyTableMaterial)
-              : applyTableMaterial(mesh.material);
+              ? mesh.material.map(prepareTableMaterial)
+              : prepareTableMaterial(mesh.material);
           }
         }
       });
@@ -1610,13 +1599,17 @@ export class PenGameEngine {
     };
     this.setupPhysicsSurface(topY, rect);
 
-    try {
-      const penGltf = await this.loader.loadAsync(PEN_URL);
-      this.assetPenTemplate = this.prepareAssetPen(penGltf.scene);
-    } catch (e: unknown) {
-      console.warn('Asset pen failed to load:', e);
-      this.assetPenTemplate = null;
-    }
+    this.assetPenTemplates.clear();
+    await Promise.all(
+      (Object.entries(PEN_ASSET_URLS) as [PenModelType, string][]).map(async ([modelId, url]) => {
+        try {
+          const penGltf = await this.loader.loadAsync(url);
+          this.assetPenTemplates.set(modelId, this.prepareAssetPen(penGltf.scene));
+        } catch (e: unknown) {
+          console.warn(`Asset pen '${modelId}' failed to load:`, e);
+        }
+      })
+    );
 
     const v = this.viewFor(0);
     this.camera.position.copy(v.pos);

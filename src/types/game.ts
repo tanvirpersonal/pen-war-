@@ -5,7 +5,7 @@ export type GameMode = 'friend' | 'ai' | 'practice';
 export type MatchFormat = 'single' | 'team';
 export type AiLevel = 'easy' | 'medium' | 'hard';
 export type MatchState = 'idle' | 'aim' | 'moving' | 'over';
-export type PenModelType = 'faber_castell' | 'fineliner' | 'tactical' | 'rollerball';
+export type PenModelType = 'grip_classic' | 'fineliner' | 'tactical' | 'rollerball';
 
 export interface PenModelOption {
   id: PenModelType;
