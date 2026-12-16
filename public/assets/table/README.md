@@ -1,16 +1,13 @@
 # Table Asset
 
 ## Main model
-- `models/gallinera_table_4k.glb`
+- `models/arena_table.glb` — Original 100% custom tabletop arena generated in Blender (`tools/blender/build_table_asset.py`).
 
 ## Textures
-Store external texture maps here only when they are not embedded in the GLB.
+- Procedural hardwood plank texture with arena inlay is generated and packed directly inside `arena_table.glb` (no external textures required).
 
 ## Previews
-Store screenshots and renders in `previews/`.
+- `previews/arena_table.png` — Blender studio render of the custom arena table.
 
-## Metadata and licensing
-- Asset name: Gallinera table
-- Source/author: TODO — record the original source and creator
-- License: TODO — verify and record the license before redistribution
-- Notes: Keep source attribution and license terms with this asset.
+## License
+- Original work created for Pen Fighter (CC0 / copyright-free).

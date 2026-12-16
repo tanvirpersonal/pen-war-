@@ -439,13 +439,21 @@ export const MatchSetupModal: React.FC<MatchSetupModalProps> = ({
                           model: model.id as PenModelType,
                         })
                       }
-                      className={`w-full p-3 border text-left transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full p-3 border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
                           ? 'border-[#ff0044] bg-[#ff0044]/10 shadow-sm ring-1 ring-[#ff0044]/40'
                           : 'border-white/10 bg-[#080808] hover:border-white/30 text-white/80'
                       }`}
                     >
-                      <div className="flex-1 pr-3">
+                      <div className="w-24 h-12 shrink-0 bg-black/60 border border-white/10 flex items-center justify-center p-1 overflow-hidden">
+                        <img
+                          src={model.previewImage}
+                          alt={model.name}
+                          className="w-full h-full object-contain"
+                          loading="eager"
+                        />
+                      </div>
+                      <div className="flex-1 pr-2">
                         <div className="flex items-center gap-2">
                           <span className="font-['Oswald',sans-serif] text-sm uppercase tracking-tight text-white">
                             {model.name}
